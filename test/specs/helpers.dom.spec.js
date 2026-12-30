@@ -640,7 +640,8 @@ describe('DOM helpers tests', function() {
     document.body.removeChild(container);
   });
 
-  it('should respect aspect ratio and skip container height', () => {
+  it('should respect aspect ratio and container height when called with no size', () => {
+    // https://github.com/chartjs/Chart.js/issues/12909
     const container = document.createElement('div');
     container.style.width = '500px';
     container.style.height = '200px';
@@ -652,7 +653,25 @@ describe('DOM helpers tests', function() {
     target.style.height = '500px';
     container.appendChild(target);
 
-    expect(helpers.getMaximumSize(target, undefined, undefined, 1)).toEqual(expect.objectContaining({width: 500, height: 500}));
+    expect(helpers.getMaximumSize(target, undefined, undefined, 1)).toEqual(expect.objectContaining({width: 200, height: 200}));
+
+    document.body.removeChild(container);
+  });
+
+  it('should not limit the height to a container that grows with its content when called with no size', () => {
+    const container = document.createElement('div');
+    container.style.width = '900px';
+
+    document.body.appendChild(container);
+
+    const target = document.createElement('div');
+    target.style.width = '600px';
+    target.style.height = '300px';
+    container.appendChild(target);
+
+    expect(container.clientHeight).toBe(300);
+    expect(helpers.getMaximumSize(target, undefined, undefined, 2)).toEqual(expect.objectContaining({width: 900, height: 450}));
+    expect(target.style.height).toBe('300px');
 
     document.body.removeChild(container);
   });
@@ -660,7 +679,7 @@ describe('DOM helpers tests', function() {
   it('should round non-integer container dimensions', () => {
     const container = document.createElement('div');
     container.style.width = '799.999px';
-    container.style.height = '299.999px';
+    container.style.height = '499.999px';
 
     document.body.appendChild(container);
 

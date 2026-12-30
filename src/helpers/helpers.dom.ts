@@ -221,13 +221,13 @@ export function getMaximumSize(
     height = round1(width / 2);
   }
 
-  const maintainHeight = bbWidth !== undefined || bbHeight !== undefined;
-
-  if (maintainHeight && aspectRatio && containerSize.height && height > containerSize.height) {
+  if (aspectRatio && containerSize.height && height > containerSize.height) {
     // The container is lower than the chart would be. That only limits the chart when the
     // container does not grow with the canvas: the height of a container sized by its
     // content is the previous height of the canvas, which would keep the chart from ever
     // growing back (https://github.com/chartjs/Chart.js/issues/11005).
+    // This also applies when no size is passed, as resize() does
+    // (https://github.com/chartjs/Chart.js/issues/12909).
     const available = getContainerHeightFor(canvas, height);
     if (available === undefined) {
       height = containerSize.height;

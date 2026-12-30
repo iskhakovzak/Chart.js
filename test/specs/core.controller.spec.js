@@ -1999,6 +1999,71 @@ describe('Chart', function() {
       wrapper.style.height = '455px';
       await complete;
     });
+
+    // https://github.com/chartjs/Chart.js/issues/12909
+    it('should keep the chart inside the container when resize is called with no size', function() {
+      var chart = acquireChart({
+        type: 'bar',
+        data: {
+          labels: ['a', 'b'],
+          datasets: [{data: [1, 10]}]
+        },
+        options: {
+          animation: false,
+          responsive: true,
+          maintainAspectRatio: true
+        }
+      }, {
+        canvas: {
+          style: ''
+        },
+        wrapper: {
+          style: 'position: relative; width: 1000px; height: 300px'
+        }
+      });
+
+      expect(chart).toBeChartOfSize({
+        dw: 600, dh: 300,
+        rw: 600, rh: 300,
+      });
+
+      chart.resize();
+
+      expect(chart).toBeChartOfSize({
+        dw: 600, dh: 300,
+        rw: 600, rh: 300,
+      });
+      expect(chart.height).toBeLessThanOrEqual(300);
+    });
+
+    it('should keep an explicit resize inside the container height', function() {
+      var chart = acquireChart({
+        type: 'bar',
+        data: {
+          labels: ['a', 'b'],
+          datasets: [{data: [1, 10]}]
+        },
+        options: {
+          animation: false,
+          responsive: true,
+          maintainAspectRatio: true
+        }
+      }, {
+        canvas: {
+          style: ''
+        },
+        wrapper: {
+          style: 'position: relative; width: 1000px; height: 300px'
+        }
+      });
+
+      chart.resize(1000, 300);
+
+      expect(chart).toBeChartOfSize({
+        dw: 600, dh: 300,
+        rw: 600, rh: 300,
+      });
+    });
   });
 
   describe('Retina scale (a.k.a. device pixel ratio)', function() {
